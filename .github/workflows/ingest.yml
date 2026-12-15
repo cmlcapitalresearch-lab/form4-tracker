@@ -2,8 +2,8 @@ name: Update Form 4 data
 
 on:
   schedule:
-    - cron: "*/30 13-23 * * 1-5"   # every 30 min, weekdays, 13:00-23:59 UTC
-    - cron: "0 6 * * *"            # one nightly catch-up run
+    - cron: "15 14,18,22 * * 1-5"   # three times on weekdays (UTC)
+    - cron: "0 6 * * *"             # nightly catch-up
   workflow_dispatch:                # lets you run it manually from the Actions tab
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 jobs:
   ingest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +33,7 @@ jobs:
         run: python ingest.py
 
       - name: Commit updated database
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
