@@ -1,0 +1,41 @@
+name: Update Form 4 data
+
+on:
+  schedule:
+    - cron: "*/30 13-23 * * 1-5"   # every 30 min, weekdays, 13:00-23:59 UTC
+    - cron: "0 6 * * *"            # one nightly catch-up run
+  workflow_dispatch:                # lets you run it manually from the Actions tab
+
+permissions:
+  contents: write                   # needed so the job can commit the updated DB
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false         # never run two ingests at once
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Run ingest
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python ingest.py
+
+      - name: Commit updated database
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add form4.db
+          git diff --cached --quiet || git commit -m "Update Form 4 data"
+          git push
