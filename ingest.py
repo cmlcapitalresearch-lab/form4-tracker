@@ -8,8 +8,12 @@ from datetime import date, timedelta
 import requests
 
 DB = "form4.db"
+UA = os.environ.get("SEC_USER_AGENT", "").strip()
+if not UA:
+    raise SystemExit("SEC_USER_AGENT is empty - check the repository secret.")
+print(f"User-Agent length: {len(UA)}")
 HEADERS = {
-    "User-Agent": os.environ["SEC_USER_AGENT"],
+    "User-Agent": UA,
     "Accept-Encoding": "gzip, deflate",
 }
 FIRST_RUN_DAYS = 5          # how far back to look when the DB is empty
