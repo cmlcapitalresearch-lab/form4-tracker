@@ -122,7 +122,7 @@ st.caption(f"Data through filing date: {df['filing_date'].max():%Y-%m-%d}")
 # ---------------- Table ----------------
 st.dataframe(
     view,
-    use_container_width=True,
+    width="stretch",
     hide_index=True,
     height=600,
     column_config={
